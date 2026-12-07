@@ -9,6 +9,15 @@
         <button class="btn primary" data-testid="open-create" type="button" @click="openCreate">
           登记{{ meta.entity }}
         </button>
+        <button
+          v-if="meta.key === 'audit' || meta.key === 'prediction'"
+          class="btn"
+          data-testid="open-evidence-console"
+          type="button"
+          @click="openEvidenceConsole(null)"
+        >
+          打开复查文件
+        </button>
         <button class="btn" data-testid="export" type="button" @click="exportRows">
           导出{{ meta.name }}清单
         </button>
@@ -60,6 +69,15 @@
             >
               {{ action }}
             </button>
+            <button
+              v-if="meta.key === 'audit'"
+              class="link"
+              type="button"
+              :data-testid="`evidence-export-${row.id}`"
+              @click="openEvidenceConsole(Number(row.id))"
+            >
+              导出预测证据
+            </button>
           </td>
         </tr>
         <tr v-if="!rows.length">
@@ -90,6 +108,8 @@
       <span>共 {{ total }} 条{{ meta.name }}记录</span>
       <span v-if="errorMessage" class="error-text">{{ errorMessage }}</span>
     </footer>
+
+    <EvidenceConsole v-model:open="evidenceOpen" :audit-id="evidenceAuditId" />
   </section>
 </template>
 
@@ -103,6 +123,7 @@ import {
   moduleMeta,
   runAction as applyAction,
 } from '@/api/backend-service'
+import EvidenceConsole from '@/components/EvidenceConsole.vue'
 import type { EntryRow } from '@/data/types'
 
 const props = defineProps<{ moduleKey: string }>()
@@ -115,6 +136,13 @@ const filterFields = meta.fields.slice(0, 3)
 const showCreate = ref(false)
 const creating = ref(false)
 const createValues = ref<Record<string, string>>({})
+const evidenceOpen = ref(false)
+const evidenceAuditId = ref<number | null>(null)
+
+function openEvidenceConsole(auditId: number | null) {
+  evidenceAuditId.value = auditId
+  evidenceOpen.value = true
+}
 const stats = computed(() => [
   { label: meta.metrics[0], value: total.value },
   { label: meta.metrics[1], value: rows.value.filter((row) => row.status === meta.statuses[1]).length },

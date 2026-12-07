@@ -29,3 +29,13 @@ class EntryPayload(BaseModel):
 class ActionPayload(BaseModel):
     action: str
     remark: str | None = None
+
+
+class EvidenceOpenPayload(BaseModel):
+    pack: dict[str, Any]
+
+
+class SignOffPayload(BaseModel):
+    pack: dict[str, Any]
+    reviewer: str = "复查人"
+    force: bool = False

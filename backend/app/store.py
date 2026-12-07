@@ -55,6 +55,18 @@ class Store:
     def module_names(self):
         return sorted(SEED_ROWS)
 
+    def reset_seed(self):
+        """把全部模块恢复为示例数据，仅供测试隔离使用。"""
+        with closing(self.connect()) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            db.executemany(
+                "INSERT OR REPLACE INTO modules VALUES (?,?)",
+                [
+                    (name, json.dumps(rows, ensure_ascii=False))
+                    for name, rows in SEED_ROWS.items()
+                ],
+            )
+
     def rows(self, module):
         active = self.active.get()
         if active:
